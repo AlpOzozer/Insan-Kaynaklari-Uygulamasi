@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f2ef;
+  --ink: #17201c;
+  --ink-2: #4c5852;
+  --ink-3: #6b766f;
+  --line: #dfe3de;
+  --primary: #0b6b57;
+  --primary-ink: #ffffff;
+  --primary-soft: #e1f0eb;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --warn: #8a5300;
+  --warn-soft: #fdf1da;
+  --ok: #17663a;
+  --ok-soft: #e2f3e8;
+  --info: #1f5fa8;
+  --info-soft: #e4eefa;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --grid: #e1e0d9;
+  color-scheme: light;
+}
+.dark {
+  --bg: #101412;
+  --surface: #181d1a;
+  --surface-2: #212824;
+  --ink: #edf1ee;
+  --ink-2: #b9c3bd;
+  --ink-3: #8e9992;
+  --line: #2e3732;
+  --primary: #4fc3a4;
+  --primary-ink: #06231b;
+  --primary-soft: #16352c;
+  --danger: #ff8a7f;
+  --danger-soft: #3c1d1a;
+  --warn: #f2bd62;
+  --warn-soft: #3a2c12;
+  --ok: #74d399;
+  --ok-soft: #16331f;
+  --info: #86b6ef;
+  --info-soft: #17293f;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --grid: #2c322e;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  body { @apply bg-bg font-sans text-sm text-ink antialiased; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+/* Puantaj kod renkleri */
+.code-teal { background: #d5eee6; color: #0a4f40; }
+.code-gray { background: #e4e7e5; color: #424b46; }
+.code-violet { background: #e6e0fa; color: #432d8c; }
+.code-red { background: #fbdad7; color: #8d1a11; }
+.code-blue { background: #d8e7fa; color: #174a86; }
+.code-amber { background: #fbe9bd; color: #6b4200; }
+.code-orange { background: #fddfca; color: #853909; }
+.code-pink { background: #fadcea; color: #8a1e57; }
+.code-cyan { background: #d0eef3; color: #0b5260; }
+.dark .code-teal { background: #173f34; color: #9be3cd; }
+.dark .code-gray { background: #2f3733; color: #c2ccc6; }
+.dark .code-violet { background: #332a5c; color: #cfc3ff; }
+.dark .code-red { background: #55211c; color: #ffc0b9; }
+.dark .code-blue { background: #1b3859; color: #b5d4fa; }
+.dark .code-amber { background: #4b3710; color: #ffdb91; }
+.dark .code-orange { background: #512c14; color: #ffcba6; }
+.dark .code-pink { background: #4e2039; color: #ffbfdd; }
+.dark .code-cyan { background: #143e47; color: #a2e4f0; }
+.hatch { background-image: repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0 !important; }
+}

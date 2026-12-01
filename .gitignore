@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.tanstack
+.claude/settings.local.json
+.env*
+
+# Ürün kapsam dokümanı depoda yayımlanmaz
+ik-app-urun-kapsam.pdf
