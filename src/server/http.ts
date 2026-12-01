@@ -1,4 +1,5 @@
 import { can, isGlobal, type Session } from '@/lib/auth/permissions'
+import { splitName } from '@/lib/utils'
 import { base, live, persist, store } from './db'
 import type { Base, User } from './types'
 
@@ -25,6 +26,7 @@ export function buildSession(u: User): Session {
   return {
     userUuid: u.uuid,
     name: u.name,
+    ...splitName(u.name, u.lastName),
     email: u.email,
     phone: u.phone ?? '',
     globalRole: u.globalRole,

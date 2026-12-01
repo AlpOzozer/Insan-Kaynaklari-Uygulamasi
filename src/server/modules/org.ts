@@ -1,3 +1,4 @@
+import { isPersonName } from '@/lib/utils'
 import { base, hashPassword, live, nowISO, store, touch } from '../db'
 import { ApiError, buildSession, byTr, companyName, currentSession, employeeName, find, mutation, query, sessionStore } from '../http'
 import { monthEnd, monthStart, round2, shiftMonth, today } from '../rules/dates'
@@ -14,13 +15,14 @@ export const auth = {
     return buildSession(u)
   },
   logout: async () => sessionStore.set(null),
-  updateProfile: mutation('Profil güncelleme', async (c, i: { name: string; phone: string; currentPassword?: string; newPassword?: string }) => {
+  updateProfile: mutation('Profil güncelleme', async (c, i: { firstName: string; lastName: string; phone: string; currentPassword?: string; newPassword?: string }) => {
     const u = find(store.db.users, c.s.userUuid, 'Kullanıcı')
+    if (!isPersonName(i.firstName) || !isPersonName(i.lastName)) throw new ApiError('Ad ve soyad yalnızca harflerden oluşmalı.')
     if (i.newPassword) {
       if (u.passwordHash !== (await hashPassword(i.currentPassword ?? ''))) throw new ApiError('Mevcut şifre hatalı.')
       touch(u, { passwordHash: await hashPassword(i.newPassword) })
     }
-    touch(u, { name: i.name, phone: i.phone })
+    touch(u, { name: `${i.firstName} ${i.lastName}`, lastName: i.lastName, phone: i.phone })
   }),
 }
 

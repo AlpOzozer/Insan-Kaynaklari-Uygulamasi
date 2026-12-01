@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
 import { cellTime, parseCsv, parseEmployees, parsePdks, readSheets, toCsv } from './excel'
 import { isValidIban, makeIban } from './iban'
-import { parseNum } from './utils'
+import { isPersonName, lettersOnly, parseNum, splitName } from './utils'
 
 const xlsx = async (name: string, rows: unknown[][]) => {
   const wb = new ExcelJS.Workbook()
@@ -24,6 +24,14 @@ describe('excel', () => {
   it('çalışan listesi ANA PERSONEL', async () => {
     const f = await xlsx('ANA PERSONEL', [['LİSTE'], ['Adı Soyadı', 'Şube', 'Görevi', 'İşe Giriş Tarihi', 'Net Maaş'], ['Işıl Koç', 'Şube A', 'Garson', '01.02.2025', '32.500,50']])
     expect(parseEmployees(await readSheets(f))).toMatchObject([{ line: 3, fullName: 'Işıl Koç', company: 'Şube A', startDate: '2025-02-01', netSalary: 32500.5, errors: [] }])
+  })
+  it('kişi adı yalnızca harf', () => {
+    expect(lettersOnly(' 1Işıl  Ç4ağrı-@_Öz.😀')).toBe('Işıl ÇağrıÖz')
+    expect(lettersOnly('Ali ')).toBe('Ali ')
+    expect(splitName('Ayşe Nur Kaya')).toEqual({ firstName: 'Ayşe Nur', lastName: 'Kaya' })
+    expect(splitName('Ayşe Nur Kaya', 'Nur Kaya')).toEqual({ firstName: 'Ayşe', lastName: 'Nur Kaya' })
+    expect(splitName('Ali', 'Kaya')).toEqual({ firstName: 'Ali', lastName: '' })
+    expect([isPersonName('Şule Gül'), isPersonName('Ali2'), isPersonName('')]).toEqual([true, false, false])
   })
   it('csv, formül koruması, sayı, saat, IBAN', () => {
     expect(parseCsv('a;"b;""c"\r\n1;2')).toEqual([['a', 'b;"c'], ['1', '2']])

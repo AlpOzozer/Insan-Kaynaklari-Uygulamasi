@@ -14,6 +14,15 @@ export const fmtDateTime = (s?: string | null) => (s ? new Date(s).toLocaleStrin
 export const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 export const fmtPeriod = (y: number, m: number) => `${MONTHS[m - 1]} ${y}`
 export const fmtPeriodKey = (k: string) => fmtPeriod(Number(k.slice(0, 4)), Number(k.slice(5)))
+/** Kişi adı: yalnızca harf ve sözcük arası boşluk */
+export const lettersOnly = (s: string) => s.normalize('NFC').replace(/[^\p{L}\s]/gu, '').replace(/\s+/g, ' ').trimStart()
+export const isPersonName = (s: string) => /^\p{L}+( \p{L}+)*$/u.test(s)
+/** Tam adı ad ve soyada ayırır; kayıtlı soyad yoksa son sözcük soyad sayılır */
+export function splitName(name: string, lastName?: string) {
+  if (lastName && name.endsWith(` ${lastName}`)) return { firstName: name.slice(0, -lastName.length - 1), lastName }
+  const i = name.lastIndexOf(' ')
+  return i < 0 ? { firstName: name, lastName: '' } : { firstName: name.slice(0, i), lastName: name.slice(i + 1) }
+}
 export const tr = (s: string) => s.toLocaleLowerCase('tr')
 /** "1.234,50" / "1234.5" → sayı */
 export const parseNum = (s: string | number | null | undefined): number | null => {

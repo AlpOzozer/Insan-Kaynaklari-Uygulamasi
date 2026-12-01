@@ -13,6 +13,8 @@ export type CompanyRole = 'HR' | 'ACCOUNTING' | 'ADVISOR'
 
 export interface User extends Base {
   name: string
+  /** `name` içindeki soyad kısmı; birden çok sözcüklü soyadları ayırt eder */
+  lastName?: string
   email: string
   phone?: string
   passwordHash: string

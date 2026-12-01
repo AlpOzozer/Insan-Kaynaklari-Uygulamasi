@@ -17,6 +17,8 @@ export interface FieldDef<T extends FieldValues> {
   section?: string
   show?: (v: T) => boolean
   disabled?: boolean
+  /** Yazılan/yapıştırılan metni anında süzer (ör. yalnızca harf) */
+  filter?: (s: string) => string
 }
 interface Props<T extends FieldValues> {
   schema: z.ZodType
@@ -112,7 +114,14 @@ function FormField<T extends FieldValues>({ f, form, id }: { f: FieldDef<T>; for
         </div>
       )} />
     )
-  else control = <Input {...aria} {...reg()} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete={f.type === 'password' ? 'new-password' : 'off'} />
+  else if (f.filter) {
+    const filter = f.filter
+    control = (
+      <Controller control={form.control} name={f.name} render={({ field }) => (
+        <Input {...aria} {...field} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete="off" onChange={(e) => field.onChange(filter(e.target.value))} />
+      )} />
+    )
+  } else control = <Input {...aria} {...reg()} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete={f.type === 'password' ? 'new-password' : 'off'} />
   return (
     <div className={cn('min-w-0', (f.wide || f.type === 'textarea' || f.type === 'lines') && 'sm:col-span-2')}>
       {f.type !== 'switch' && <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-ink-2">{f.label}</label>}

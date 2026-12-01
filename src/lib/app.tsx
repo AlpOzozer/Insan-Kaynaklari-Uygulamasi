@@ -18,7 +18,7 @@ export function useSession(): Session {
   if (!data) return EMPTY
   return data
 }
-const EMPTY: Session = { userUuid: '', name: '', email: '', phone: '', memberships: [] }
+const EMPTY: Session = { userUuid: '', name: '', firstName: '', lastName: '', email: '', phone: '', memberships: [] }
 export function useCan() {
   const s = useSession()
   return (perm: string, companyUuid?: string | null) => can(s, perm, companyUuid)

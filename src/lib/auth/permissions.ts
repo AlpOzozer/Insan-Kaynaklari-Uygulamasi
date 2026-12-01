@@ -38,6 +38,8 @@ export const ROLE_PERMISSIONS: Record<RoleKey, string[]> = {
 export interface Session {
   userUuid: string
   name: string
+  firstName: string
+  lastName: string
   email: string
   phone: string
   globalRole?: 'SYSTEM_OWNER' | 'HR_MANAGER'
