@@ -12,6 +12,7 @@ import { useCompanyOptions } from '@/features/companies/queries'
 import { api, q, sessionQuery, useSession } from '@/lib/app'
 import { resolvePanel } from '@/lib/auth/panels'
 import { ROLE_LABELS, ROLE_PERMISSIONS, roleLabel } from '@/lib/auth/permissions'
+import { COUNTRY_CODES, DEFAULT_CODE, phoneDigits, phoneError, splitPhone } from '@/lib/phone'
 import { fmtDateTime, isPersonName, lettersOnly } from '@/lib/utils'
 import { resetDb } from '@/server/db'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/server/seed'
@@ -64,13 +65,16 @@ export function ProfilePage() {
   const s = useSession()
   const qc = useQueryClient()
   const save = useMutation({ mutationFn: api.auth.updateProfile, onSuccess: async () => { await qc.invalidateQueries(); toast.success('Profil güncellendi') } })
-  type F = { firstName: string; lastName: string; phone: string; currentPassword: string; newPassword: string }
+  type F = { firstName: string; lastName: string; countryCode: string; phoneNumber: string; currentPassword: string; newPassword: string }
   return (
     <Page title="Profil">
       <Card title="Hesap"><Facts items={[['E-posta', s.email], ['Rol', roleLabel(s)], ['Şirketler', s.globalRole ? 'Tüm şirketler' : s.memberships.map((m) => m.companyName).join(', ')]]} /></Card>
-      <Card title="Bilgiler ve şifre" className="max-w-2xl"><SchemaForm<F> key={s.userUuid} submitLabel="Profili kaydet" defaultValues={{ firstName: s.firstName, lastName: s.lastName, phone: s.phone, currentPassword: '', newPassword: '' }}
-        schema={z.object({ firstName: z.string().trim().min(2, 'Ad girin').refine(isPersonName, 'Yalnızca harf girin'), lastName: z.string().trim().min(2, 'Soyad girin').refine(isPersonName, 'Yalnızca harf girin'), phone: z.string(), currentPassword: z.string(), newPassword: z.string() }).refine((v) => !v.newPassword || v.newPassword.length >= 8, { path: ['newPassword'], message: 'En az 8 karakter' }).refine((v) => !v.newPassword || v.currentPassword, { path: ['currentPassword'], message: 'Mevcut şifreyi girin' })}
-        fields={[{ name: 'firstName', label: 'Ad', filter: lettersOnly }, { name: 'lastName', label: 'Soyad', filter: lettersOnly }, { name: 'phone', label: 'Telefon', wide: true }, { name: 'currentPassword', label: 'Mevcut şifre', type: 'password' }, { name: 'newPassword', label: 'Yeni şifre', type: 'password', hint: 'Değiştirmeyecekseniz boş bırakın' }]} onSubmit={(v) => save.mutateAsync(v)} /></Card>
+      <Card title="Bilgiler ve şifre" className="max-w-2xl"><SchemaForm<F> key={s.userUuid} submitLabel="Profili kaydet" defaultValues={{ firstName: s.firstName, lastName: s.lastName, ...splitPhone(s.phone), currentPassword: '', newPassword: '' }}
+        schema={z.object({ firstName: z.string().trim().min(2, 'Ad girin').refine(isPersonName, 'Yalnızca harf girin'), lastName: z.string().trim().min(2, 'Soyad girin').refine(isPersonName, 'Yalnızca harf girin'), countryCode: z.string(), phoneNumber: z.string(), currentPassword: z.string(), newPassword: z.string() }).superRefine((v, c) => {
+          const message = phoneError(v.countryCode, v.phoneNumber)
+          if (message) c.addIssue({ code: 'custom', path: ['phoneNumber'], message })
+        }).refine((v) => !v.newPassword || v.newPassword.length >= 8, { path: ['newPassword'], message: 'En az 8 karakter' }).refine((v) => !v.newPassword || v.currentPassword, { path: ['currentPassword'], message: 'Mevcut şifreyi girin' })}
+        fields={(v) => [{ name: 'firstName', label: 'Ad', filter: lettersOnly }, { name: 'lastName', label: 'Soyad', filter: lettersOnly }, { name: 'countryCode', label: 'Ülke kodu', type: 'select', options: COUNTRY_CODES }, { name: 'phoneNumber', label: 'Telefon numarası', filter: (t) => phoneDigits(t, v.countryCode), placeholder: v.countryCode === DEFAULT_CODE ? '5XXXXXXXXX' : undefined, inputMode: 'tel' }, { name: 'currentPassword', label: 'Mevcut şifre', type: 'password' }, { name: 'newPassword', label: 'Yeni şifre', type: 'password' }]} onSubmit={(v) => save.mutateAsync(v)} /></Card>
     </Page>
   )
 }

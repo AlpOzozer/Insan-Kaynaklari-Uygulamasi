@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { useId, useState } from 'react'
 import { Controller, type DefaultValues, type FieldValues, type Path, type Resolver, useForm, type UseFormReturn } from 'react-hook-form'
 import type { z } from 'zod'
@@ -19,6 +20,7 @@ export interface FieldDef<T extends FieldValues> {
   disabled?: boolean
   /** Yazılan/yapıştırılan metni anında süzer (ör. yalnızca harf) */
   filter?: (s: string) => string
+  inputMode?: 'tel'
 }
 interface Props<T extends FieldValues> {
   schema: z.ZodType
@@ -114,20 +116,35 @@ function FormField<T extends FieldValues>({ f, form, id }: { f: FieldDef<T>; for
         </div>
       )} />
     )
+  else if (f.type === 'password') control = <PasswordInput {...aria} {...reg()} label={f.label} placeholder={f.placeholder} autoComplete="new-password" />
   else if (f.filter) {
     const filter = f.filter
     control = (
       <Controller control={form.control} name={f.name} render={({ field }) => (
-        <Input {...aria} {...field} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete="off" onChange={(e) => field.onChange(filter(e.target.value))} />
+        <Input {...aria} {...field} type={f.type ?? 'text'} inputMode={f.inputMode} placeholder={f.placeholder} autoComplete="off" onChange={(e) => field.onChange(filter(e.target.value))} />
       )} />
     )
-  } else control = <Input {...aria} {...reg()} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete={f.type === 'password' ? 'new-password' : 'off'} />
+  } else control = <Input {...aria} {...reg()} type={f.type ?? 'text'} placeholder={f.placeholder} autoComplete="off" />
   return (
     <div className={cn('min-w-0', (f.wide || f.type === 'textarea' || f.type === 'lines') && 'sm:col-span-2')}>
       {f.type !== 'switch' && <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-ink-2">{f.label}</label>}
       {control}
       {f.hint && !error && <p className="mt-1 text-xs text-ink-3">{f.hint}</p>}
       {error && <p id={`${id}-e`} role="alert" className="mt-1 text-xs text-danger">{String(error.message ?? 'Geçersiz değer')}</p>}
+    </div>
+  )
+}
+
+/** Göster / gizle düğmeli şifre kutusu */
+export function PasswordInput({ label, className, ...p }: React.ComponentProps<typeof Input> & { label: string }) {
+  const [visible, setVisible] = useState(false)
+  const text = `${label}: ${visible ? 'gizle' : 'göster'}`
+  return (
+    <div className="relative">
+      <Input {...p} type={visible ? 'text' : 'password'} spellCheck={false} autoCapitalize="none" className={cn('pr-10', className)} />
+      <button type="button" aria-label={text} title={visible ? 'Gizle' : 'Göster'} aria-pressed={visible} onClick={() => setVisible(!visible)} className="absolute inset-y-0 right-0 grid w-9 place-items-center rounded-md text-ink-3 hover:text-ink">
+        {visible ? <IconEyeOff className="size-4.5" /> : <IconEye className="size-4.5" />}
+      </button>
     </div>
   )
 }
